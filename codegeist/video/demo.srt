@@ -1,0 +1,156 @@
+1
+00:00:00,000 --> 00:00:01,953
+This is a payments pull request.
+
+2
+00:00:01,953 --> 00:00:06,784
+Somewhere in this diff is a mistake this
+repository has already made, reviewed, and
+
+3
+00:00:06,784 --> 00:00:07,384
+fixed.
+
+4
+00:00:07,384 --> 00:00:12,205
+The reviewer is about to rediscover it
+from scratch, because the only record of
+
+5
+00:00:12,205 --> 00:00:15,928
+it is a comment on a pull request that was
+merged months ago.
+
+6
+00:00:15,928 --> 00:00:17,093
+Same pull request.
+
+7
+00:00:17,093 --> 00:00:19,876
+Same panel they were already going to
+read.
+
+8
+00:00:19,876 --> 00:00:24,988
+Precedent says: a defect, raised on two
+previous pull requests, with their ids.
+
+9
+00:00:24,988 --> 00:00:30,230
+In the reviewer's own words: this retry
+sends a new idempotency key, so a retried
+
+10
+00:00:30,230 --> 00:00:32,495
+charge double-charges the customer.
+
+11
+00:00:32,495 --> 00:00:35,083
+Reuse the key from the original attempt.
+
+12
+00:00:35,083 --> 00:00:39,872
+And one line of work: confirm this failure
+mode cannot occur in your diff.
+
+13
+00:00:39,872 --> 00:00:45,414
+Pull request two, merged three weeks ago:
+this retry sends a new idempotency key, so
+
+14
+00:00:45,414 --> 00:00:48,384
+a retried charge double-charges the
+customer.
+
+15
+00:00:48,384 --> 00:00:53,002
+Pull request one, a month earlier,
+different file, different reviewer,
+
+16
+00:00:53,002 --> 00:00:58,281
+different wording: the key is generated
+per call, so a retry sends a new one and
+
+17
+00:00:58,281 --> 00:01:00,260
+the customer is charged twice.
+
+18
+00:01:00,260 --> 00:01:02,702
+Two people, two files, one objection.
+
+19
+00:01:02,702 --> 00:01:04,879
+That is the unit this app counts.
+
+20
+00:01:04,879 --> 00:01:06,396
+Not a similarity score.
+
+21
+00:01:06,396 --> 00:01:08,112
+The same thing said twice.
+
+22
+00:01:08,112 --> 00:01:10,690
+Under it, three steps, all deterministic.
+
+23
+00:01:10,690 --> 00:01:13,016
+Changed paths come from the diffstat.
+
+24
+00:01:13,016 --> 00:01:18,172
+Closed pull requests that touched those
+paths, or their neighbours, are pulled in.
+
+25
+00:01:18,172 --> 00:01:22,700
+Their comments are classified and
+clustered, with inflections folded, so
+
+26
+00:01:22,700 --> 00:01:27,604
+charged twice and double-charges count as
+one objection, not two coincidences.
+
+27
+00:01:27,604 --> 00:01:29,050
+Then ranked, and cited.
+
+28
+00:01:29,050 --> 00:01:30,182
+No language model.
+
+29
+00:01:30,182 --> 00:01:34,583
+A citation has to be reproducible, and a
+taxonomy has to be auditable.
+
+30
+00:01:34,583 --> 00:01:39,928
+It also means nothing leaves Atlassian, so
+the app is eligible for Runs on Atlassian.
+
+31
+00:01:39,928 --> 00:01:40,585
+Precedent.
+
+32
+00:01:40,585 --> 00:01:44,787
+Your repository already knows which
+objections keep coming back.
+
+33
+00:01:44,787 --> 00:01:47,216
+It just never told the next reviewer.
+
+34
+00:01:47,216 --> 00:01:48,989
+One panel, before the diff.
+
+35
+00:01:48,989 --> 00:01:50,368
+No model in the loop.
