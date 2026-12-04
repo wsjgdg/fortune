@@ -13,8 +13,11 @@ expands into the comments it was clustered from with the term that matched, and 
 carries a *Not applicable here* button. The narration is unchanged — it was already true of the
 older take — so the audio track is the same one, re-synced to the new frames.
 
-The previous take is kept as `video/demo-2026-12-04-old.mp4` for comparison; it shows the panel
-before those changes.
+The previous take is at `d0d341c:codegeist/video/demo.mp4` in git history — `git show
+d0d341c:codegeist/video/demo.mp4 > old.mp4` gets it back. A copy is also kept locally as
+`video/demo-2026-12-04-old.mp4`, deliberately not committed: git already holds that byte-for-byte,
+and committing it again would add 5.9 MB to the repository for a duplicate. That older take shows
+the panel before the ids were links, before the evidence blocks, and before the dismissal button.
 
 The narration is synthesised (edge-tts, `en-US-AndrewNeural`) and the visuals are driven by script
 against the same clock, so the cue boundaries and the sentence boundaries are the same numbers — see
