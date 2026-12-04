@@ -8,6 +8,8 @@
   "scripts": {
     "test": "node ../harness/run.mjs && node --import ../harness/register.mjs ../harness/handlers.mjs",
     "brief": "node ../harness/run.mjs",
+    "preview": "node --import ../harness/register.mjs ../harness/preview.mjs",
+    "bench": "node --expose-gc --import ../harness/register.mjs ../harness/bench.mjs",
     "build": "node build.mjs",
     "deploy": "npm run build && forge deploy -e development"
   },

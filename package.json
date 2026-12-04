@@ -1,0 +1,11 @@
+{
+  "name": "fortune",
+  "private": true,
+  "description": "Codegeist 2026 submission — Precedent for Bitbucket",
+  "scripts": {
+    "test": "npm --prefix codegeist/precedent test",
+    "preview": "npm --prefix codegeist/precedent run preview",
+    "bench": "npm --prefix codegeist/precedent run bench",
+    "build": "npm --prefix codegeist/precedent run build"
+  }
+}

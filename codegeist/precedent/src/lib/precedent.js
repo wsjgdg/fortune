@@ -171,13 +171,30 @@ function categoryOf(cluster) {
   return [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
 }
 
+const CENTRALITY_SAMPLE = 64;
+
 /** The member most lexically central to the cluster: the one a human should read first. */
 function representativeOf(cluster) {
-  let best = cluster.members[0];
+  const members = cluster.members;
+  if (members.length === 1) return members[0];
+
+  // Centrality against every other member is O(members²), and a cluster grows with every
+  // recurrence — so the objection that recurs most, the one worth showing, is the one that
+  // makes the scan slow. Measured: 2000 pull requests / 20k comments took 16s with the
+  // all-pairs version and 0.4s with this one, on the same corpus.
+  //
+  // Rank each candidate against an evenly spaced sample instead. Evenly spaced rather than
+  // random: the same corpus has to produce the same representative twice, or a finding's
+  // identity changes between renders.
+  const stride = Math.max(1, Math.ceil(members.length / CENTRALITY_SAMPLE));
+  const sample = [];
+  for (let i = 0; i < members.length; i += stride) sample.push(members[i]);
+
+  let best = members[0];
   let bestScore = -1;
-  for (const m of cluster.members) {
+  for (const m of members) {
     let centrality = 0;
-    for (const other of cluster.members) {
+    for (const other of sample) {
       if (other !== m) centrality += similarity(m.tokens, other.tokens).jaccard;
     }
     if (centrality > bestScore) {

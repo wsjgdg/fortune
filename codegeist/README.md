@@ -85,7 +85,13 @@ degrades to re-fetching if it is absent.
 
 ## Use it from an MCP client
 
-The `rovo:mcp` module makes the tools available to custom agents in Rovo Studio immediately.
+The `rovo:mcp` module declares the four tools to Rovo, so a custom agent on a site with Rovo
+enabled sees them without further configuration. Being precise about what that has been tested
+against: the module is declared and `forge lint` clean, and every handler behind it is exercised
+by `npm test` — but this app was built on a free Bitbucket site, which has no Rovo entitlement,
+so the in-Rovo surface is the one part of this app that is **declared rather than demonstrated**.
+The same handlers are demonstrated through the pull request panel and through the harness.
+
 For an external client:
 
 1. In [Atlassian Administration](https://admin.atlassian.com/) → **Apps → Sites → your site →
