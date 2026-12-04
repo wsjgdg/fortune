@@ -3,7 +3,7 @@
 //
 //   node --import ./harness/register.mjs harness/handlers.mjs
 
-import { findChangePrecedent, traceChangeIntent, briefAReview, recordDecision } from '../precedent/src/index.js';
+import { findChangePrecedent, traceChangeIntent, briefAReview, recordDecision, prPanel, recordPanelFeedback } from '../precedent/src/index.js';
 import { calls } from './forge-stub.mjs';
 
 const target = { workspace: 'acme', repository: 'payments-service' };
@@ -67,7 +67,106 @@ check(
 );
 
 // ---------------------------------------------------------------------------
-section('5. failure paths');
+section('5. prPanel (the UI resolver)');
+// Runs the resolver the way Forge calls it: one object, with the iframe's payload under `call`
+// and the module context beside it. The panel is the only surface a judge sees without an
+// agent, so its return shape is worth asserting, not just eyeballing in a browser.
+const panel = await prPanel({
+  call: { payload: { repositoryUuid: 'repo-uuid', pullRequestId: 5810, scanLimit: 30 } },
+  context: { workspaceId: 'ws-uuid', extension: {} },
+});
+check('panel returns ok', panel.ok === true, panel.error);
+check(
+  'panel links to the repository it cited',
+  panel.prUrlBase === 'https://bitbucket.org/acme/payments-service/pull-requests/',
+  panel.prUrlBase
+);
+check('panel finds precedent', (panel.findings?.length ?? 0) >= 1);
+check(
+  'panel findings carry the shared term the UI shows',
+  panel.findings?.every((f) => typeof f.term === 'string') === true
+);
+check(
+  'panel quotes cite a pull request',
+  panel.findings?.every((f) => f.quotes.every((q) => q.prId)) === true
+);
+check(
+  'panel caps quotes at two per finding',
+  panel.findings?.every((f) => f.quotes.length <= 2) === true
+);
+check(
+  'panel reports the scan budget it actually spent',
+  panel.stats?.pullRequestsScanned <= 30
+);
+check(
+  'panel gives every finding a signature the UI can send back',
+  panel.findings?.every((f) => Boolean(f.signature)) === true
+);
+process.stdout.write(
+  `${panel.findings?.length} findings · ${panel.stats?.pullRequestsScanned} PRs · ` +
+    `${panel.stats?.commentsUsed} comments · links under ${panel.prUrlBase}\n`
+);
+
+// The feedback loop, round trip: dismiss a finding, prove the next render hides it *and*
+// reports that it hid it, then restore and prove it comes back.
+const victim = panel.findings[0];
+const dismissed = await recordPanelFeedback({
+  call: {
+    payload: {
+      repositoryUuid: 'repo-uuid',
+      pullRequestId: 5810,
+      signature: victim.signature,
+      action: 'dismiss',
+    },
+  },
+  context: { workspaceId: 'ws-uuid', extension: {} },
+});
+check('feedback records a dismissal', dismissed.ok === true, dismissed.error);
+
+const afterDismiss = await prPanel({
+  call: { payload: { repositoryUuid: 'repo-uuid', pullRequestId: 5810, scanLimit: 30 } },
+  context: { workspaceId: 'ws-uuid', extension: {} },
+});
+check(
+  'a dismissed finding is not rendered again',
+  !afterDismiss.findings?.some((f) => f.signature === victim.signature)
+);
+check(
+  'a dismissed finding is still reported as dismissed',
+  afterDismiss.dismissed?.some((f) => f.signature === victim.signature) === true
+);
+
+const restored = await recordPanelFeedback({
+  call: {
+    payload: {
+      repositoryUuid: 'repo-uuid',
+      pullRequestId: 5810,
+      signature: victim.signature,
+      action: 'restore',
+    },
+  },
+  context: { workspaceId: 'ws-uuid', extension: {} },
+});
+check('feedback clears a dismissal', restored.ok === true && restored.cleared === true);
+
+const afterRestore = await prPanel({
+  call: { payload: { repositoryUuid: 'repo-uuid', pullRequestId: 5810, scanLimit: 30 } },
+  context: { workspaceId: 'ws-uuid', extension: {} },
+});
+check(
+  'a restored finding comes back',
+  afterRestore.findings?.some((f) => f.signature === victim.signature) === true
+);
+check(
+  'nothing is left dismissed after a restore',
+  (afterRestore.dismissed?.length ?? 0) === 0
+);
+process.stdout.write(
+  `dismiss/restore round trip on "${victim.signature}" ok\n`
+);
+
+// ---------------------------------------------------------------------------
+section('6. failure paths');
 const noPaths = await findChangePrecedent({ ...target });
 check('missing paths is rejected', noPaths.ok === false && /changedPaths is required/.test(noPaths.error));
 

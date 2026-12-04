@@ -5,6 +5,24 @@ node_modules/
 codegeist/precedent/dist/
 codegeist/precedent/out/
 
+# the local panel preview is generated from the fixture by harness/preview.mjs
+codegeist/harness/preview/
+
+# one-off browser probes used to drive Devpost and YouTube Studio while recording. Kept out
+# of the repository: they encode a logged-in session and a specific page layout, so they are
+# not reproducible by anyone else.
+codegeist/video/dp*.mjs
+codegeist/video/yt*.mjs
+codegeist/video/findlang*.mjs
+codegeist/video/netprobe*.mjs
+codegeist/video/probe*.mjs
+codegeist/video/acttest.mjs
+codegeist/video/checkdevpost.mjs
+codegeist/video/getinstall.mjs
+codegeist/video/prep.mjs
+codegeist/video/see.mjs
+codegeist/video/setlang.mjs
+
 # recording intermediates — the pipeline regenerates these, the mp4 is committed
 codegeist/video/cast/
 codegeist/video/check/

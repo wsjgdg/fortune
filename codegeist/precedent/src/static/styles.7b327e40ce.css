@@ -1,0 +1,331 @@
+/* Atlassian's iframe CSP blocks inline <style> and inline style attributes, so every rule
+   has to live in a file served from the same origin as the app. */
+:root {
+  color-scheme: light dark;
+  --fg: #172b4d;
+  --fg-sub: #626f86;
+  --bg: #ffffff;
+  --line: #dcdfe4;
+  --accent: #c9372c;
+  --chip: #ffedeb;
+  --link: #0c66e4;
+  --ghost: #eceef1;
+  --quote: #f7f8f9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #dfe1e6;
+    --fg-sub: #9fadbc;
+    --bg: #1d2125;
+    --line: #39424c;
+    --accent: #ff8f85;
+    --chip: #3a2320;
+    --link: #85b8ff;
+    --ghost: #2c333a;
+    --quote: #22272b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 12px 14px;
+  font:
+    13px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.lede {
+  margin: 0 0 10px;
+  color: var(--fg-sub);
+}
+
+.item {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.item:first-of-type {
+  border-top: 0;
+}
+
+.row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.chip {
+  background: var(--chip);
+  color: var(--accent);
+  border-radius: 3px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.chip-blocking {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.meta {
+  color: var(--fg-sub);
+  font-size: 12px;
+}
+
+.objection {
+  margin: 0;
+}
+
+.check {
+  margin-top: 6px;
+  color: var(--fg-sub);
+  font-size: 12px;
+}
+
+.foot {
+  margin: 12px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--fg-sub);
+  font-size: 11px;
+}
+
+.note {
+  color: var(--fg-sub);
+}
+
+.err {
+  color: var(--accent);
+  white-space: pre-wrap;
+  font-size: 12px;
+}
+
+/* Loading state. A resolver is a single round trip, so the panel cannot know real counts
+   until it returns; the seconds counter is the honest progress signal. */
+.scan {
+  margin: 0 0 10px;
+  color: var(--fg-sub);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ghost {
+  border-radius: 3px;
+  background: var(--ghost);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.ghost-chip {
+  width: 88px;
+  height: 14px;
+  margin-bottom: 8px;
+}
+
+.ghost-line {
+  height: 10px;
+  margin-bottom: 6px;
+}
+
+.ghost-line.short {
+  width: 62%;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost {
+    animation: none;
+  }
+}
+
+/* Citations. Every PR number in the panel is a link to the comment it came from — the
+   product's claim is that the brief is checkable, so checking it has to be one click. */
+.refs {
+  /* Deliberately inline, not inline-flex: the separator between two references is a text
+     node, and a flex container drops whitespace-only children — the numbers would collide
+     into "#12,#13". */
+  display: inline;
+  color: var(--fg-sub);
+  font-size: 12px;
+}
+
+.ref {
+  color: var(--link);
+  text-decoration: none;
+  font-weight: 600;
+  border-bottom: 1px solid transparent;
+}
+
+.ref:hover {
+  border-bottom-color: currentColor;
+}
+
+.evidence {
+  margin-top: 8px;
+}
+
+.evidence > summary {
+  cursor: pointer;
+  color: var(--link);
+  font-size: 12px;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 0;
+}
+
+.evidence > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A plus/minus rather than a caret: at 11px a triangle reads as a stray dot. */
+.evidence > summary::before {
+  content: '+';
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  width: 8px;
+  text-align: center;
+}
+
+.evidence[open] > summary::before {
+  content: '−';
+}
+
+.evidence > summary:hover {
+  text-decoration: underline;
+}
+
+.term {
+  margin: 6px 0 4px;
+  font-size: 11px;
+  color: var(--fg-sub);
+}
+
+.quote {
+  margin: 0 0 6px;
+  padding: 6px 8px;
+  border-left: 2px solid var(--line);
+  background: var(--quote);
+}
+
+.quote:last-child {
+  margin-bottom: 0;
+}
+
+.quote-text {
+  margin: 0 0 4px;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.quote-meta {
+  color: var(--fg-sub);
+  font-size: 11px;
+}
+
+/* Feedback. The only control in the panel that writes: it records that this repository does
+   not consider the objection applicable, so the next render stops repeating it. */
+.acts {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.act {
+  font: inherit;
+  font-size: 11px;
+  color: var(--fg-sub);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.act:hover:not(:disabled) {
+  background: var(--quote);
+  color: var(--fg);
+}
+
+.act:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.act-link {
+  border-color: transparent;
+  color: var(--link);
+  padding: 2px 0;
+  text-decoration: underline;
+}
+
+.act-done {
+  font-size: 11px;
+  color: var(--fg-sub);
+}
+
+.act-err {
+  font-size: 11px;
+  color: var(--accent);
+}
+
+/* Dismissed findings stay listed. Hiding them without a trace would make "the engine found
+   nothing" and "we suppressed it" look identical. */
+.hidden {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.hidden > summary {
+  cursor: pointer;
+  color: var(--fg-sub);
+  font-size: 12px;
+}
+
+.hidden-row {
+  padding: 6px 0;
+}
+
+.hidden-row .objection {
+  color: var(--fg-sub);
+}
+
+.hidden-row .act-link {
+  margin-top: 4px;
+}
+
+

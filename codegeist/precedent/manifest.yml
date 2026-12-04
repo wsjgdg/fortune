@@ -204,6 +204,8 @@ modules:
       handler: index.recordDecision
     - key: precedentPanel
       handler: index.prPanel
+    - key: recordPanelFeedback
+      handler: index.recordPanelFeedback
 
 resources:
   - key: main

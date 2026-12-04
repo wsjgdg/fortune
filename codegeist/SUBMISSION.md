@@ -23,7 +23,7 @@ innovation, presentation — after a pass/fail viability screen.
 | `forge deploy` to `production` | done |
 | Distribution sharing + judge-installable link | **done** — Sharing with anyone, Bitbucket only |
 | Demo video (1:54, 1920x1200) | **live, unlisted** — https://youtu.be/cZ25_m_RcTY |
-| Devpost write-up | drafted in `DEVPOST.md`; field-by-field sheet in `PASTE.md` |
+| Devpost submission | **submitted 2026-12-04** — https://devpost.com/software/precedent-a06uyv |
 
 ### One step left
 

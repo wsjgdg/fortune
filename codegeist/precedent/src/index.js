@@ -24,6 +24,12 @@ import {
   scoreCoverage,
 } from "./lib/brief.js";
 import { extractIntent } from "./lib/classify.js";
+import {
+  clearDismissal,
+  readDismissals,
+  signatureOf,
+  writeDismissal,
+} from "./lib/decisions.js";
 import { truncate } from "./lib/text.js";
 
 function parsePaths(input) {
@@ -353,10 +359,11 @@ export async function prPanel(request = {}) {
     const { pr } = await fetchPullRequest({ ...target, prId });
     const changedPaths = pr.files.slice(0, 20);
 
+    const scanLimit = Number(payload.scanLimit) || 30;
     const corpus = await fetchCorpus({
       ...target,
       lookbackDays: 540,
-      scanLimit: 30,
+      scanLimit,
     });
     const precedent = buildPrecedent({
       prs: corpus.prs,
@@ -371,23 +378,45 @@ export async function prPanel(request = {}) {
       thread: [],
     });
 
+    // Split the findings the panel shows from the ones this repository already dismissed.
+    // Dismissed ones are not deleted: the panel reports them, because a hidden finding the
+    // reader cannot see is indistinguishable from a finding the engine missed.
+    const dismissals = await readDismissals(target);
+    const visible = [];
+    const dismissed = [];
+    for (const finding of precedent.findings) {
+      const signature = signatureOf(finding);
+      const record = dismissals[signature];
+      const mapped = {
+        category: finding.category,
+        severity: finding.severity,
+        objection: finding.objection,
+        check: finding.check,
+        term: finding.term,
+        signature,
+        prCount: finding.prCount,
+        commentCount: finding.commentCount,
+        firstSeen: finding.firstSeen,
+        lastSeen: finding.lastSeen,
+        prIds: finding.prIds.slice(0, 4),
+        paths: finding.paths.slice(0, 3),
+        quotes: finding.quotes.slice(0, 2),
+      };
+      if (record) dismissed.push({ ...mapped, dismissedOn: record.at });
+      else visible.push(mapped);
+    }
+
     return {
       ok: true,
       repository: identity.fullName,
+      // Every cited PR is in this repository, so the panel can link straight to it. Returned
+      // as a base rather than a built URL per finding: the UI also links the individual quotes,
+      // and it already has the ids.
+      prUrlBase: `https://bitbucket.org/${identity.fullName}/pull-requests/`,
       pullRequest: { id: pr.id, title: truncate(pr.title, 90), url: pr.url },
       changedPaths,
-      findings: precedent.findings.slice(0, 5).map((f) => ({
-        category: f.category,
-        severity: f.severity,
-        objection: f.objection,
-        check: f.check,
-        prCount: f.prCount,
-        commentCount: f.commentCount,
-        firstSeen: f.firstSeen,
-        lastSeen: f.lastSeen,
-        prIds: f.prIds.slice(0, 4),
-        quotes: f.quotes.slice(0, 2),
-      })),
+      findings: visible.slice(0, 5),
+      dismissed: dismissed.slice(0, 3),
       stats: precedent.stats,
       intent: {
         goal: intent.goal.slice(0, 1),
@@ -396,6 +425,50 @@ export async function prPanel(request = {}) {
     };
   } catch (err) {
     console.error("[prPanel]", err?.stack || String(err));
+    return { ok: false, error: err?.message || String(err) };
+  }
+}
+
+/**
+ * The panel's write-back. Called from the iframe when a reviewer dismisses a finding or takes
+ * the dismissal back; the next render reads it and stops showing that objection.
+ *
+ * Deliberately not the same thing as recordDecision: that one posts a comment into the pull
+ * request, which is a statement to the team. This is a note to the tool about the tool, so it
+ * stays in app storage.
+ */
+export async function recordPanelFeedback(request = {}) {
+  try {
+    const payload = request?.call?.payload ?? request?.payload ?? request ?? {};
+    const context = request?.context ?? {};
+    const repositoryUuid =
+      payload.repositoryUuid || context.extension?.repository?.uuid;
+    if (!repositoryUuid) throw new Error("No repository in context.");
+    if (!payload.signature) throw new Error("signature is required.");
+
+    const identity = await resolveRepoIdentity({
+      workspaceUuid: context.workspaceId,
+      repositoryUuid,
+    });
+    const target = { workspace: identity.workspace, repo: identity.repo };
+
+    if (payload.action === "restore") {
+      const cleared = await clearDismissal({
+        ...target,
+        signature: payload.signature,
+      });
+      return { ok: true, action: "restore", cleared };
+    }
+
+    const record = await writeDismissal({
+      ...target,
+      signature: payload.signature,
+      note: payload.note,
+      prId: payload.pullRequestId,
+    });
+    return { ok: true, action: "dismiss", record };
+  } catch (err) {
+    console.error("[recordPanelFeedback]", err?.stack || String(err));
     return { ok: false, error: err?.message || String(err) };
   }
 }

@@ -59,6 +59,18 @@ function handle(url, options = {}) {
     return json(paginate(merged, 50, url));
   }
 
+  // Repository identity. The UI extension knows its place only as braced UUIDs, and Bitbucket
+  // accepts one in either path segment, so this is the single call that turns a UUID pair into
+  // the workspace/repo slugs the panel needs to build pull request links.
+  const identity = path.match(/\/repositories\/([^/]+)\/([^/]+)$/);
+  if (identity) {
+    return json({
+      full_name: 'acme/payments-service',
+      slug: 'payments-service',
+      workspace: { slug: 'acme', uuid: identity[1] },
+    });
+  }
+
   const diffstat = path.match(/\/pullrequests\/(\d+)\/diffstat$/);
   if (diffstat) {
     const pr = fixture.pullrequests.find((p) => String(p.id) === diffstat[1]);

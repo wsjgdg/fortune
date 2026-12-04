@@ -283,6 +283,9 @@ export function buildPrecedent({
       return {
         severity,
         category,
+        // The term the representative comment matched on. Surfaced so the UI can show *why*
+        // these comments were clustered together instead of asking the reader to trust it.
+        term,
         prCount: prIds.length,
         commentCount: cluster.members.length,
         relevance: Number(relevance.toFixed(2)),

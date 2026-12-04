@@ -68,10 +68,20 @@ markdown: `## Inspiration`, `## What it does`, `## How we built it`, `## Challen
 `## Accomplishments`, `## What we learned`, `## What's next`. The current text is written as prose
 sections — rename the headings to match if the form expects them, the content does not change.
 
+## Code
+
+**Repository URL**
+
+```
+https://github.com/wsjgdg/fortune
+```
+
+The app is in `codegeist/precedent/` inside it.
+
 ## Not yet done, and why
 
-- **Public code repository.** The app lives in `codegeist/precedent` and is not on GitHub yet.
-  Judges can install and use it without the source; a public repo would strengthen
-  *technological implementation*. Say the word and it gets pushed.
+- **Register for the hackathon.** The form is filled in up to the two legal checkboxes —
+  `I have read and agree to the eligibility requirements` and `I have read and agree to be bound by
+  the Official Rules`. Those are attestations about you, so they stay unchecked.
 - **Submit.** This sheet stops one click short of done. The submission is public and irreversible,
   so the button is yours.
