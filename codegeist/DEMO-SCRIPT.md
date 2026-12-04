@@ -1,14 +1,20 @@
 # Demo video — as recorded
 
-`video/demo.mp4` — **1:54**, 1920×1200, 30 fps, H.264 + AAC. Five narration segments, no music, no
+`video/demo.mp4` — **1:52**, 1920×1200, 30 fps, H.264 + AAC. Five narration segments, no music, no
 slides, no cuts to a terminal. Every frame is the real Bitbucket UI on real data from
 `precedent-demo/payments-service`.
 
-> **This recording predates the panel's citation work.** Since it was made, the cited pull request
-> ids became links, each finding gained an in-place evidence block, the panel gained a skeleton and
-> a "Not applicable here" button, and the engine's representative selection was rewritten to be
-> linear. The narration is still true — same findings, same ids, same claim — but the frames show
-> the older panel. `captures/panel-live.png` is a current screenshot of the same pull request.
+Published as **https://youtu.be/y-v3hrAsr6Y** (public), and that is the link the Devpost project
+embeds. `video/ytupload5.mjs` is the script that uploaded it; it drives the channel's upload URL,
+which opens the dialog on its own.
+
+Re-recorded after the panel's citation work: the cited pull request ids are links, each finding
+expands into the comments it was clustered from with the term that matched, and every finding
+carries a *Not applicable here* button. The narration is unchanged — it was already true of the
+older take — so the audio track is the same one, re-synced to the new frames.
+
+The previous take is kept as `video/demo-2026-12-04-old.mp4` for comparison; it shows the panel
+before those changes.
 
 The narration is synthesised (edge-tts, `en-US-AndrewNeural`) and the visuals are driven by script
 against the same clock, so the cue boundaries and the sentence boundaries are the same numbers — see

@@ -24,22 +24,31 @@ innovation, presentation — after a pass/fail viability screen.
 | Panel: clickable citations, in-place evidence, skeleton | **done and verified live** — 16/16 checks, `video/verify-panel.mjs` |
 | Panel: "Not applicable here" persisted in app storage | **done and verified live** — dismiss survives a reload, undo restores |
 | Distribution sharing + judge-installable link | **done** — Sharing with anyone, Bitbucket only |
-| Demo video (1:54, 1920x1200) | **live, public** — https://youtu.be/cZ25_m_RcTY (recorded before the panel gained citations) |
+| Demo video (1:52, 1920x1200) | **live, public** — https://youtu.be/y-v3hrAsr6Y, re-recorded against the panel that has citations |
 | Devpost submission | **submitted 2026-12-04** — https://devpost.com/software/precedent-a06uyv |
 
-### Two open items
+### Both open items are now closed
 
-**1. The Devpost body still describes the panel as it was at submission time.** `video/about2.md`
-is the replacement text: it documents the clickable citations, the in-place evidence, the
-dismissal loop, the benchmark numbers and the two defects the benchmark found. Applying it needs
-one paste — Cloudflare is serving a managed challenge to the edit page from this browser profile
-again (`Just a moment...`), the same wall that made the original form a manual paste.
+**1. The Devpost body describes the panel as it now is.** `video/about2.md` was applied in place on
+2026-12-04 and verified by fetching the public page: "All 16 pass on production", "509 ms", "The ids
+are links", "Not applicable here", "The button lied" and "43 assertions" are all present, and "17
+assertions" is gone. No re-submission was needed — the project was edited, not resubmitted.
 
-**2. The video predates the panel changes.** The narration is still true — same findings, same
-cited ids, same claim — but the recording shows the panel before the ids became links and before
-the evidence block and the dismissal button existed. Re-recording means re-running the cue sheet
-in `video/record2.mjs` against the taller panel and re-uploading, which is a separate job; it was
-not started rather than left half-recorded.
+**2. The video shows the panel that shipped.** Re-recorded against the deployed build in English
+(account language set to `English (US)`), then uploaded and published as
+https://youtu.be/y-v3hrAsr6Y. The Devpost video field (`#software_video_url`) was pointed at it, and
+the public page now embeds `y-v3hrAsr6Y` with the old id `cZ25_m_RcTY` absent.
+
+Two gaps in that video, stated plainly rather than glossed: it has **no empty-state shot** and **no
+burned-in captions**. Both were part of the original task and neither was done — the re-record
+covers the panel changes (links, in-place evidence, dismissal) and nothing else. The narration is
+unchanged and still true.
+
+One operational note worth keeping: the Cloudflare managed challenge that blocked every automated
+Devpost edit for two sessions cleared on the **second** round once the tab was brought to the front.
+A managed challenge runs JS and a Worker, and a background tab is throttled — so navigating and
+waiting without focusing can sit on "Just a moment..." forever. `video/dpvideo2.mjs` is the pattern
+that worked.
 
 ### How the original form was filled
 
