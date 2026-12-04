@@ -4,6 +4,12 @@
 slides, no cuts to a terminal. Every frame is the real Bitbucket UI on real data from
 `precedent-demo/payments-service`.
 
+> **This recording predates the panel's citation work.** Since it was made, the cited pull request
+> ids became links, each finding gained an in-place evidence block, the panel gained a skeleton and
+> a "Not applicable here" button, and the engine's representative selection was rewritten to be
+> linear. The narration is still true — same findings, same ids, same claim — but the frames show
+> the older panel. `captures/panel-live.png` is a current screenshot of the same pull request.
+
 The narration is synthesised (edge-tts, `en-US-AndrewNeural`) and the visuals are driven by script
 against the same clock, so the cue boundaries and the sentence boundaries are the same numbers — see
 "how it was made" below.

@@ -20,18 +20,33 @@ innovation, presentation — after a pass/fail viability screen.
 | `forge install` on `bitbucket.org/precedent-demo` | done |
 | Custom UI PR overview panel rendering live findings | **done** — "defect · raised on 2 pull requests · #2, #1" |
 | Demo repository with real diffs + inline comments | done — PRs #1–#4 merged, #5 open (`payments-service`) |
-| `forge deploy` to `production` | done |
+| `forge deploy` to `production` | done — **v2.2.0**, installed on the demo site |
+| Panel: clickable citations, in-place evidence, skeleton | **done and verified live** — 16/16 checks, `video/verify-panel.mjs` |
+| Panel: "Not applicable here" persisted in app storage | **done and verified live** — dismiss survives a reload, undo restores |
 | Distribution sharing + judge-installable link | **done** — Sharing with anyone, Bitbucket only |
-| Demo video (1:54, 1920x1200) | **live, unlisted** — https://youtu.be/cZ25_m_RcTY |
+| Demo video (1:54, 1920x1200) | **live, public** — https://youtu.be/cZ25_m_RcTY (recorded before the panel gained citations) |
 | Devpost submission | **submitted 2026-12-04** — https://devpost.com/software/precedent-a06uyv |
 
-### One step left
+### Two open items
 
-The video is uploaded and verified. What remains is the Devpost form itself: `PASTE.md` is a
-field-by-field sheet — name, pitch, category, video URL, the current signed install link, install
-instructions, built-with tags, and the body from `DEVPOST.md`.
+**1. The Devpost body still describes the panel as it was at submission time.** `video/about2.md`
+is the replacement text: it documents the clickable citations, the in-place evidence, the
+dismissal loop, the benchmark numbers and the two defects the benchmark found. Applying it needs
+one paste — Cloudflare is serving a managed challenge to the edit page from this browser profile
+again (`Just a moment...`), the same wall that made the original form a manual paste.
 
-It cannot be filled from here. Cloudflare serves a managed challenge to
+**2. The video predates the panel changes.** The narration is still true — same findings, same
+cited ids, same claim — but the recording shows the panel before the ids became links and before
+the evidence block and the dismissal button existed. Re-recording means re-running the cue sheet
+in `video/record2.mjs` against the taller panel and re-uploading, which is a separate job; it was
+not started rather than left half-recorded.
+
+### How the original form was filled
+
+`PASTE.md` is a field-by-field sheet — name, pitch, category, video URL, the current signed
+install link, install instructions, built-with tags, and the body from `DEVPOST.md`.
+
+It could not be filled from here. Cloudflare serves a managed challenge to
 `codegeist2026.devpost.com` from this browser profile and never resolves it for an automated tab
 (four attempts, 30 s each, all `Just a moment...`), and shell `curl` cannot reach it through the
 proxy. The form has to be pasted in a normal window. Submission is public and irreversible, so the

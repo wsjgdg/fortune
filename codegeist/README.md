@@ -10,30 +10,63 @@ signatures look the way they do. This file is only how to run it.
 
 ```
 codegeist/
+├── ARCHITECTURE.md            file-by-file map, the four engine stages, what is cached and why
 ├── DESIGN.md                  problem, evidence, tool derivation, platform constraint
 ├── precedent/                 the Forge app
-│   ├── manifest.yml           rovo:mcp module + 4 actions + 4 functions
+│   ├── manifest.yml           rovo:mcp module + 4 actions + 5 functions
 │   ├── package.json
 │   └── src/
-│       ├── index.js           the four tool handlers
+│       ├── index.js           the four tool handlers + the panel resolver
 │       ├── source.js          Bitbucket REST + Forge storage (the only I/O)
 │       └── lib/               pure engine, no Forge dependency
 │           ├── normalize.js   REST payload -> records
 │           ├── text.js        tokenize, Jaccard + overlap coefficient
 │           ├── classify.js    Bacchelli & Bird taxonomy, intent sentence markers
 │           ├── precedent.js   path affinity -> cluster -> rank
-│           └── brief.js       compose + coverage scoring
+│           ├── brief.js       compose + coverage scoring
+│           └── decisions.js   findings a reviewer marked not applicable
 └── harness/                   local verification, no deploy needed
-    ├── run.mjs                engine over the fixture + assertions
-    ├── handlers.mjs           the four handlers through a stubbed @forge/api
+    ├── run.mjs                engine over the fixture + 11 assertions
+    ├── handlers.mjs           all six handlers through a stubbed @forge/api, 32 checks
+    ├── bench.mjs              30..2,000 pull requests; engine time and request count
+    ├── preview.mjs            renders the panel from the fixture, four visual states
     ├── forge-stub.mjs         stands in for @forge/api
     ├── hooks.mjs, register.mjs loader that redirects the @forge/api specifier
     └── fixtures/              captured-shape Bitbucket payload
 ```
 
+## The panel
+
+The pull request overview panel is the surface a reviewer actually sees. Every citation in it is
+checkable from the panel itself:
+
+- the cited pull request ids are links to those pull requests;
+- each finding expands into the comments it was clustered from, with the term the clustering
+  matched on, so "these are the same objection" can be audited rather than believed;
+- *Not applicable here* records the verdict in app storage, the next render drops that finding,
+  and dismissed findings stay listed with an undo — suppressed is never the same as missed;
+- while the resolver mines the repository the panel shows a skeleton and a live seconds counter.
+
+![The panel on a real pull request](captures/panel-live.png)
+
+
 ## Run it locally
 
 No install, no build, no credentials. Node 22+.
+
+```bash
+# from the repository root: engine assertions, then all six handlers end to end
+npm test
+
+# engine time from 30 to 2,000 pull requests, and the panel's request count cold vs warm
+npm run bench
+
+# render the panel from the fixture — ?state=skeleton | empty | dismissed
+npm run preview
+```
+
+`npm test` needs no `npm install`: the harness redirects the two Forge SDK specifiers to a local
+stand-in, so the real handler code runs against a captured payload with nothing but Node.
 
 ```bash
 # engine only: brief output + diagnostics + assertions
