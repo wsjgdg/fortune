@@ -1,0 +1,231 @@
+modules:
+  # The surface a reviewer actually looks at. Without a Bitbucket-native module the app is
+  # installed but invisible: rovo:mcp and action only surface inside Rovo, which a
+  # Bitbucket-only site does not provide.
+  bitbucket:repoPullRequestOverviewPanel:
+    - key: precedent-pr-panel
+      title: Precedent
+      # Custom UI: the resource is a directory Forge serves as-is, so the panel cannot be
+      # swallowed by the NativeUI bundler the way a render: native resource was.
+      resource: main
+      resolver:
+        function: precedentPanel
+
+  rovo:mcp:
+    - key: precedent-mcp
+      name: Precedent
+      tools:
+        - find-change-precedent
+        - trace-change-intent
+        - brief-a-review
+        - record-decision
+
+  action:
+    - key: find-change-precedent
+      name: Find change precedent
+      function: findChangePrecedent
+      actionVerb: GET
+      description: >
+        Look up objections reviewers already raised against the files a change
+        touches. Mines closed pull requests for recurring objections and cites
+        the PR ids. Use before reviewing a change or asking for review.
+      inputs:
+        changedPaths:
+          title: Changed paths
+          type: string
+          required: true
+          description: >
+            Comma-separated repository paths the change touches, for example
+            "src/billing/charge.ts,src/billing/retry.ts". Neighbouring files are
+            included automatically by path affinity.
+        repository:
+          title: Repository
+          type: string
+          required: false
+          description: Repository slug, for example "payments-service". Defaults to the
+            repository in context.
+        workspace:
+          title: Workspace id
+          type: string
+          required: false
+          description: Bitbucket workspace id. Defaults to the workspace in context.
+        lookbackDays:
+          title: Lookback days
+          type: integer
+          required: false
+          description: How far back to mine review history. Default 540 (about 18 months).
+        scanLimit:
+          title: Pull requests to scan
+          type: integer
+          required: false
+          description: Maximum number of closed pull requests to read. Default 60, maximum
+            150.
+
+    - key: trace-change-intent
+      name: Trace change intent
+      function: traceChangeIntent
+      actionVerb: GET
+      description: >
+        Reconstruct why a change exists. Extracts the stated goal, decisions
+        made, rejected alternatives and open questions from the pull request and
+        its discussion, quoting each source. Use when a diff makes no sense.
+      inputs:
+        pullRequestId:
+          title: Pull request id
+          type: string
+          required: false
+          description: The pull request number, for example "4821".
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: >
+            A Jira issue key such as "PAY-2291". The newest merged pull request
+            that mentions it is traced.
+        keywords:
+          title: Keywords
+          type: string
+          required: false
+          description: Free text to match against recent pull requests when no id is known.
+        repository:
+          title: Repository
+          type: string
+          required: false
+          description: Repository slug. Defaults to the repository in context.
+        workspace:
+          title: Workspace id
+          type: string
+          required: false
+          description: Bitbucket workspace id. Defaults to the workspace in context.
+
+    - key: brief-a-review
+      name: Brief a review
+      function: briefAReview
+      actionVerb: GET
+      description: >
+        The composite pre-review brief: recurring objections for these files,
+        the traced intent of the linked pull request or issue, and a description
+        coverage check. Call this first when asked to review a change.
+      inputs:
+        changedPaths:
+          title: Changed paths
+          type: string
+          required: true
+          description: Comma-separated repository paths the change touches.
+        pullRequestId:
+          title: Pull request id
+          type: string
+          required: false
+          description: The pull request number, if one already exists.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: A Jira issue key, used when there is no pull request yet.
+        prDescription:
+          title: Pull request description
+          type: string
+          required: false
+          description: >
+            The draft description to score. If omitted, the existing pull
+            request description is used.
+        repository:
+          title: Repository
+          type: string
+          required: false
+          description: Repository slug. Defaults to the repository in context.
+        workspace:
+          title: Workspace id
+          type: string
+          required: false
+          description: Bitbucket workspace id. Defaults to the workspace in context.
+        lookbackDays:
+          title: Lookback days
+          type: integer
+          required: false
+          description: How far back to mine review history. Default 540.
+        scanLimit:
+          title: Pull requests to scan
+          type: integer
+          required: false
+          description: Maximum number of closed pull requests to read. Default 60, maximum
+            150.
+
+    - key: record-decision
+      name: Record decision
+      function: recordDecision
+      actionVerb: CREATE
+      description: >
+        Write a settled decision back to the pull request it came from, tagged
+        so that later briefs cite it as precedent instead of clustering it as
+        another objection. Use this when a review discussion reaches a
+        conclusion that the next person will need.
+      inputs:
+        title:
+          title: Decision title
+          type: string
+          required: true
+          description: One line naming the decision, for example "Proration is computed
+            server-side only".
+        decision:
+          title: Decision
+          type: string
+          required: true
+          description: One paragraph stating what was settled and why.
+        pullRequestId:
+          title: Pull request id
+          type: string
+          required: true
+          description: The pull request the decision attaches to.
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Optional Jira issue key to reference.
+        repository:
+          title: Repository
+          type: string
+          required: false
+          description: Repository slug. Defaults to the repository in context.
+        workspace:
+          title: Workspace id
+          type: string
+          required: false
+          description: Bitbucket workspace id. Defaults to the workspace in context.
+
+  function:
+    - key: findChangePrecedent
+      handler: index.findChangePrecedent
+    - key: traceChangeIntent
+      handler: index.traceChangeIntent
+    - key: briefAReview
+      handler: index.briefAReview
+    - key: recordDecision
+      handler: index.recordDecision
+    - key: precedentPanel
+      handler: index.prPanel
+
+resources:
+  - key: main
+    path: src/static
+
+permissions:
+  scopes:
+    - read:pullrequest:bitbucket
+    - write:pullrequest:bitbucket
+    - read:repository:bitbucket
+    - storage:app
+
+app:
+  id: ari:cloud:ecosystem::app/bfc8bf38-cc18-42df-b7f8-fbf07641a58b
+  runtime:
+    name: nodejs24.x
+    memoryMB: 512
+    architecture: arm64
+  rovo:
+    tag: prec
+    description: Surfaces the review objections your team already raised on a change
+    keywords:
+      - code-review
+      - precedent
+      - context

@@ -1,0 +1,13 @@
+import { chromium } from 'playwright-core';
+const browser = await chromium.connectOverCDP('http://127.0.0.1:9222');
+const ctx = browser.contexts()[0];
+const page = ctx.pages().find((p) => p.url().includes('/5')) || ctx.pages()[0];
+await page.bringToFront();
+const s = await page.context().newCDPSession(page);
+const { targetInfo } = await s.send('Target.getTargetInfo');
+const { windowId } = await s.send('Browser.getWindowForTarget', { targetId: targetInfo.targetId });
+await s.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'fullscreen' } });
+await new Promise((r) => setTimeout(r, 1500));
+const m = await page.evaluate(() => ({ iw: innerWidth, ih: innerHeight, dpr: devicePixelRatio }));
+console.log('fullscreen', windowId, JSON.stringify(m));
+process.exit(0);

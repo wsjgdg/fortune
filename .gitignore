@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# forge build output
+codegeist/precedent/dist/
+codegeist/precedent/out/
+
+# recording intermediates — the pipeline regenerates these, the mp4 is committed
+codegeist/video/cast/
+codegeist/video/check/
+codegeist/video/frames/
+codegeist/video/audio/pad/
+codegeist/video/*.wav
+codegeist/video/raw.mp4
+codegeist/video/cast.mp4
+
+# browser profiles hold session cookies; never commit them
+**/edge-profile/
+.browser/
+
+# os noise
+.DS_Store
+Thumbs.db

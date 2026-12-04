@@ -1,0 +1,32 @@
+[
+  {
+    "name": "01-open",
+    "path": "C:\\Users\\sibop\\Desktop\\self-earn-test\\codegeist\\video\\audio\\01-open.mp3",
+    "seconds": 15.53,
+    "text": "This is a payments pull request. Somewhere in this diff is a mistake this repository has already made, reviewed, and fixed. The reviewer is about to rediscover it from scratch, because the only record of it is a comment on a pull request that was merged months ago."
+  },
+  {
+    "name": "02-panel",
+    "path": "C:\\Users\\sibop\\Desktop\\self-earn-test\\codegeist\\video\\audio\\02-panel.mp3",
+    "seconds": 23.54,
+    "text": "Same pull request. Same panel they were already going to read. Precedent says: a defect, raised on two previous pull requests, with their ids. In the reviewer's own words: this retry sends a new idempotency key, so a retried charge double-charges the customer. Reuse the key from the original attempt. And one line of work: confirm this failure mode cannot occur in your diff."
+  },
+  {
+    "name": "03-proof",
+    "path": "C:\\Users\\sibop\\Desktop\\self-earn-test\\codegeist\\video\\audio\\03-proof.mp3",
+    "seconds": 27.84,
+    "text": "Pull request two, merged three weeks ago: this retry sends a new idempotency key, so a retried charge double-charges the customer. Pull request one, a month earlier, different file, different reviewer, different wording: the key is generated per call, so a retry sends a new one and the customer is charged twice. Two people, two files, one objection. That is the unit this app counts. Not a similarity score. The same thing said twice."
+  },
+  {
+    "name": "04-mechanism",
+    "path": "C:\\Users\\sibop\\Desktop\\self-earn-test\\codegeist\\video\\audio\\04-mechanism.mp3",
+    "seconds": 31.42,
+    "text": "Under it, three steps, all deterministic. Changed paths come from the diffstat. Closed pull requests that touched those paths, or their neighbours, are pulled in. Their comments are classified and clustered, with inflections folded, so charged twice and double-charges count as one objection, not two coincidences. Then ranked, and cited. No language model. A citation has to be reproducible, and a taxonomy has to be auditable. It also means nothing leaves Atlassian, so the app is eligible for Runs on Atlassian."
+  },
+  {
+    "name": "05-close",
+    "path": "C:\\Users\\sibop\\Desktop\\self-earn-test\\codegeist\\video\\audio\\05-close.mp3",
+    "seconds": 10.44,
+    "text": "Precedent. Your repository already knows which objections keep coming back. It just never told the next reviewer. One panel, before the diff. No model in the loop."
+  }
+]

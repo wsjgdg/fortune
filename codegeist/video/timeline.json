@@ -1,0 +1,30 @@
+{
+  "total": 110.368,
+  "segments": [
+    {
+      "name": "01-open",
+      "dur": 15.928,
+      "start": 0
+    },
+    {
+      "name": "02-panel",
+      "dur": 23.944,
+      "start": 15.928
+    },
+    {
+      "name": "03-proof",
+      "dur": 28.24,
+      "start": 39.872
+    },
+    {
+      "name": "04-mechanism",
+      "dur": 31.816,
+      "start": 68.112
+    },
+    {
+      "name": "05-close",
+      "dur": 10.44,
+      "start": 99.928
+    }
+  ]
+}

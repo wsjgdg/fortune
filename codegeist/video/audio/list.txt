@@ -1,0 +1,5 @@
+file 'pad/01.wav'
+file 'pad/02.wav'
+file 'pad/03.wav'
+file 'pad/04.wav'
+file 'pad/05.wav'

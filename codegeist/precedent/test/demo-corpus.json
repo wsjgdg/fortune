@@ -1,0 +1,104 @@
+{
+  "repository": "precedent-demo/payments-service",
+  "capturedAt": "2026-12-03T12:01:34.295Z",
+  "openPr": {
+    "id": 5,
+    "title": "Harden the charge retry path",
+    "description": "Adds a retry ceiling so a failing gateway cannot be hammered forever, and reuses the stored charge instead of re-reading it on every attempt."
+  },
+  "changedPaths": [
+    "src/billing/retry.ts"
+  ],
+  "prs": [
+    {
+      "id": 4,
+      "title": "Record who initiated a refund",
+      "description": "Refunds are money leaving the account; we need an actor on the record.",
+      "state": "MERGED",
+      "author": "sibo peng",
+      "createdOn": "2026-12-03T11:55:21.881599+00:00",
+      "updatedOn": "2026-12-03T11:55:27.844608+00:00",
+      "url": "https://bitbucket.org/precedent-demo/payments-service/pull-requests/4",
+      "files": [
+        "src/api/refund.ts"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Let the client compute proration",
+      "description": "Moves the proration maths into the checkout page to avoid a round trip.",
+      "state": "MERGED",
+      "author": "sibo peng",
+      "createdOn": "2026-12-03T11:55:08.877698+00:00",
+      "updatedOn": "2026-12-03T11:55:14.865889+00:00",
+      "url": "https://bitbucket.org/precedent-demo/payments-service/pull-requests/3",
+      "files": [
+        "src/billing/proration.ts"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Reuse the original key when retrying a charge",
+      "description": "Retries should not create a second payment.",
+      "state": "MERGED",
+      "author": "sibo peng",
+      "createdOn": "2026-12-03T11:54:55.646631+00:00",
+      "updatedOn": "2026-12-03T11:55:01.759619+00:00",
+      "url": "https://bitbucket.org/precedent-demo/payments-service/pull-requests/2",
+      "files": [
+        "src/billing/retry.ts"
+      ]
+    },
+    {
+      "id": 1,
+      "title": "Add an idempotency key to charge",
+      "description": "Send a key with every charge so the gateway can dedupe retries.",
+      "state": "MERGED",
+      "author": "sibo peng",
+      "createdOn": "2026-12-03T11:54:42.502291+00:00",
+      "updatedOn": "2026-12-03T11:54:48.467025+00:00",
+      "url": "https://bitbucket.org/precedent-demo/payments-service/pull-requests/1",
+      "files": [
+        "src/billing/charge.ts"
+      ]
+    }
+  ],
+  "comments": [
+    {
+      "id": "917199892",
+      "prId": 4,
+      "text": "The audit entry is missing the actor. A refund without an actor on the record is not auditable.",
+      "authorName": "sibo peng",
+      "createdOn": "2026-12-03T11:55:23.154044+00:00",
+      "path": "src/api/refund.ts",
+      "deleted": false
+    },
+    {
+      "id": "917199648",
+      "prId": 3,
+      "text": "Proration has to be computed server-side. A client-supplied amount can be tampered with before the charge is created.",
+      "authorName": "sibo peng",
+      "createdOn": "2026-12-03T11:55:10.248553+00:00",
+      "path": "src/billing/proration.ts",
+      "deleted": false
+    },
+    {
+      "id": "917199453",
+      "prId": 2,
+      "text": "This retry sends a new idempotency key, so a retried charge double-charges the customer. Reuse the key from the original attempt.",
+      "authorName": "sibo peng",
+      "createdOn": "2026-12-03T11:54:56.867688+00:00",
+      "path": "src/billing/retry.ts",
+      "deleted": false
+    },
+    {
+      "id": "917199263",
+      "prId": 1,
+      "text": "The key is generated per call, so a retry sends a new one and the customer is charged twice. It has to be derived from the request, not from the clock.",
+      "authorName": "sibo peng",
+      "createdOn": "2026-12-03T11:54:44.051515+00:00",
+      "path": "src/billing/charge.ts",
+      "deleted": false
+    }
+  ]
+}
