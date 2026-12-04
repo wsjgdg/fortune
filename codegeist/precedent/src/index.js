@@ -352,6 +352,17 @@ export async function prPanel(request = {}) {
       workspaceUuid,
       repositoryUuid,
     });
+
+    // The panel's write path lives here rather than behind a second function key. It was behind
+    // one, and the iframe never reached it: the button reported success, the function never ran,
+    // and nothing was stored. One resolver the module is known to reach, two operations.
+    if (payload.action === "dismiss" || payload.action === "restore") {
+      return await applyFeedback({
+        target: { workspace: identity.workspace, repo: identity.repo },
+        payload,
+      });
+    }
+
     const prId = pullRequestId ? String(pullRequestId) : null;
     if (!prId) throw new Error("No pull request in context.");
 
@@ -382,6 +393,9 @@ export async function prPanel(request = {}) {
     // Dismissed ones are not deleted: the panel reports them, because a hidden finding the
     // reader cannot see is indistinguishable from a finding the engine missed.
     const dismissals = await readDismissals(target);
+    console.log(
+      `[prPanel] ${identity.fullName} dismissals=${Object.keys(dismissals).join(",") || "(none)"}`,
+    );
     const visible = [];
     const dismissed = [];
     for (const finding of precedent.findings) {
@@ -430,13 +444,36 @@ export async function prPanel(request = {}) {
 }
 
 /**
- * The panel's write-back. Called from the iframe when a reviewer dismisses a finding or takes
- * the dismissal back; the next render reads it and stops showing that objection.
+ * The write itself, shared by the panel resolver and the standalone function key.
  *
  * Deliberately not the same thing as recordDecision: that one posts a comment into the pull
  * request, which is a statement to the team. This is a note to the tool about the tool, so it
  * stays in app storage.
  */
+async function applyFeedback({ target, payload }) {
+  if (!payload.signature) throw new Error("signature is required.");
+  console.log(
+    `[feedback] ${target.workspace}/${target.repo} ${payload.action || "dismiss"} ${payload.signature}`,
+  );
+
+  if (payload.action === "restore") {
+    const cleared = await clearDismissal({
+      ...target,
+      signature: payload.signature,
+    });
+    return { ok: true, action: "restore", cleared };
+  }
+
+  const record = await writeDismissal({
+    ...target,
+    signature: payload.signature,
+    note: payload.note,
+    prId: payload.pullRequestId,
+  });
+  return { ok: true, action: "dismiss", record };
+}
+
+/** Same write, reachable as a function key for anything that is not the panel iframe. */
 export async function recordPanelFeedback(request = {}) {
   try {
     const payload = request?.call?.payload ?? request?.payload ?? request ?? {};
@@ -444,29 +481,15 @@ export async function recordPanelFeedback(request = {}) {
     const repositoryUuid =
       payload.repositoryUuid || context.extension?.repository?.uuid;
     if (!repositoryUuid) throw new Error("No repository in context.");
-    if (!payload.signature) throw new Error("signature is required.");
 
     const identity = await resolveRepoIdentity({
       workspaceUuid: context.workspaceId,
       repositoryUuid,
     });
-    const target = { workspace: identity.workspace, repo: identity.repo };
-
-    if (payload.action === "restore") {
-      const cleared = await clearDismissal({
-        ...target,
-        signature: payload.signature,
-      });
-      return { ok: true, action: "restore", cleared };
-    }
-
-    const record = await writeDismissal({
-      ...target,
-      signature: payload.signature,
-      note: payload.note,
-      prId: payload.pullRequestId,
+    return await applyFeedback({
+      target: { workspace: identity.workspace, repo: identity.repo },
+      payload,
     });
-    return { ok: true, action: "dismiss", record };
   } catch (err) {
     console.error("[recordPanelFeedback]", err?.stack || String(err));
     return { ok: false, error: err?.message || String(err) };

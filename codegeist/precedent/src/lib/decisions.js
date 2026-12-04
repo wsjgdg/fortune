@@ -11,7 +11,9 @@
 
 import { kvs } from "@forge/kvs";
 
-const TTL_SECONDS = 90 * 24 * 60 * 60;
+// @forge/kvs takes a structured TTL, not a number of seconds. Passing a bare number is accepted
+// at the call site and produces no expiry, which is the one thing this store must not do.
+const TTL = { value: 90, unit: "DAYS" };
 
 function storeKey(workspace, repo) {
   // Versioned like the path index: a cached entry is only valid for the shape this code writes.
@@ -69,7 +71,7 @@ export async function writeDismissal({
     prId: prId ? String(prId) : null,
   };
   items[signature] = record;
-  await kvs.set(storeKey(workspace, repo), { items }, { ttl: TTL_SECONDS });
+  await kvs.set(storeKey(workspace, repo), { items }, { ttl: TTL });
   return record;
 }
 
@@ -77,6 +79,6 @@ export async function clearDismissal({ workspace, repo, signature }) {
   const items = await readDismissals({ workspace, repo });
   if (!(signature in items)) return false;
   delete items[signature];
-  await kvs.set(storeKey(workspace, repo), { items }, { ttl: TTL_SECONDS });
+  await kvs.set(storeKey(workspace, repo), { items }, { ttl: TTL });
   return true;
 }

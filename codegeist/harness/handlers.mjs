@@ -109,8 +109,12 @@ process.stdout.write(
 
 // The feedback loop, round trip: dismiss a finding, prove the next render hides it *and*
 // reports that it hid it, then restore and prove it comes back.
+//
+// Driven through the resolver key, which is the path the panel iframe actually uses. It was
+// behind a separate function key once, and the iframe never reached it while still reporting
+// success — so the entry point is part of what gets tested.
 const victim = panel.findings[0];
-const dismissed = await recordPanelFeedback({
+const dismissed = await prPanel({
   call: {
     payload: {
       repositoryUuid: 'repo-uuid',
@@ -121,7 +125,11 @@ const dismissed = await recordPanelFeedback({
   },
   context: { workspaceId: 'ws-uuid', extension: {} },
 });
-check('feedback records a dismissal', dismissed.ok === true, dismissed.error);
+check(
+  'the panel resolver performs the write itself',
+  dismissed.ok === true && dismissed.action === 'dismiss',
+  dismissed.error
+);
 
 const afterDismiss = await prPanel({
   call: { payload: { repositoryUuid: 'repo-uuid', pullRequestId: 5810, scanLimit: 30 } },
@@ -136,7 +144,7 @@ check(
   afterDismiss.dismissed?.some((f) => f.signature === victim.signature) === true
 );
 
-const restored = await recordPanelFeedback({
+const restored = await prPanel({
   call: {
     payload: {
       repositoryUuid: 'repo-uuid',
@@ -148,6 +156,32 @@ const restored = await recordPanelFeedback({
   context: { workspaceId: 'ws-uuid', extension: {} },
 });
 check('feedback clears a dismissal', restored.ok === true && restored.cleared === true);
+
+// The same write is also reachable as its own function key, for anything that is not the
+// panel iframe. Prove that entry point stores something too.
+const viaKey = await recordPanelFeedback({
+  call: {
+    payload: {
+      repositoryUuid: 'repo-uuid',
+      pullRequestId: 5810,
+      signature: victim.signature,
+      action: 'dismiss',
+    },
+  },
+  context: { workspaceId: 'ws-uuid', extension: {} },
+});
+check('the function key writes the same store', viaKey.ok === true && viaKey.action === 'dismiss');
+await prPanel({
+  call: {
+    payload: {
+      repositoryUuid: 'repo-uuid',
+      pullRequestId: 5810,
+      signature: victim.signature,
+      action: 'restore',
+    },
+  },
+  context: { workspaceId: 'ws-uuid', extension: {} },
+});
 
 const afterRestore = await prPanel({
   call: { payload: { repositoryUuid: 'repo-uuid', pullRequestId: 5810, scanLimit: 30 } },

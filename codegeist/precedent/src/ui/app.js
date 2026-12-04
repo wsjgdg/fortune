@@ -160,7 +160,12 @@ function feedbackControl(item, finding, feedback) {
     btn.textContent = "Recording…";
     try {
       const res = await feedback.dismiss(finding.signature);
-      if (!res?.ok) throw new Error(res?.error || "Could not record that.");
+      // Check the action, not just ok: a panel render also returns ok, and "the resolver ran"
+      // must never be mistaken for "the dismissal was stored" — that is precisely how this
+      // button lied the first time it shipped.
+      if (!res?.ok || res.action !== "dismiss") {
+        throw new Error(res?.error || "Could not record that.");
+      }
       const children = [...item.childNodes];
       const note = h("div", "acts");
       note.append(h("span", "act-done", "Marked not applicable — it will not be shown again."));
@@ -168,7 +173,7 @@ function feedbackControl(item, finding, feedback) {
       undo.addEventListener("click", async () => {
         undo.disabled = true;
         const back = await feedback.restore(finding.signature).catch(() => null);
-        if (back?.ok) item.replaceChildren(...children);
+        if (back?.ok && back.action === "restore") item.replaceChildren(...children);
         else undo.disabled = false;
       });
       note.append(undo);
@@ -206,7 +211,7 @@ function dismissedBlock(list, feedback) {
     undo.addEventListener("click", async () => {
       undo.disabled = true;
       const res = await feedback.restore(finding.signature).catch(() => null);
-      if (!res?.ok) {
+      if (!res?.ok || res.action !== "restore") {
         undo.disabled = false;
         return;
       }
@@ -249,16 +254,19 @@ async function main() {
     return;
   }
 
+  // Both calls go to the module's own resolver, which is the one function the iframe is known
+  // to reach — the panel itself renders through it. A separate function key was tried first and
+  // never arrived, so the button reported success while nothing was stored.
   const feedback = {
     dismiss: (signature) =>
-      invoke("recordPanelFeedback", {
+      invoke("precedentPanel", {
         repositoryUuid,
         pullRequestId,
         signature,
         action: "dismiss",
       }),
     restore: (signature) =>
-      invoke("recordPanelFeedback", {
+      invoke("precedentPanel", {
         repositoryUuid,
         pullRequestId,
         signature,

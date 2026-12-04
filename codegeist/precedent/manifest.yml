@@ -7,7 +7,7 @@ modules:
       title: Precedent
       # Custom UI: the resource is a directory Forge serves as-is, so the panel cannot be
       # swallowed by the NativeUI bundler the way a render: native resource was.
-      resource: main
+      resource: panel-ui
       resolver:
         function: precedentPanel
 
@@ -208,7 +208,7 @@ modules:
       handler: index.recordPanelFeedback
 
 resources:
-  - key: main
+  - key: panel-ui
     path: src/static
 
 permissions:
