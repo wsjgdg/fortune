@@ -24,31 +24,55 @@ innovation, presentation — after a pass/fail viability screen.
 | Panel: clickable citations, in-place evidence, skeleton | **done and verified live** — 16/16 checks, `video/verify-panel.mjs` |
 | Panel: "Not applicable here" persisted in app storage | **done and verified live** — dismiss survives a reload, undo restores |
 | Distribution sharing + judge-installable link | **done** — Sharing with anyone, Bitbucket only |
-| Demo video (1:52, 1920x1200) | **live, public** — https://youtu.be/y-v3hrAsr6Y, re-recorded against the panel that has citations |
+| Demo video (1:52, 1920x1200, captions burned in) | **live, public** — https://youtu.be/-rFAhgY_K7I |
+| Devpost page carries a working install link | **done** — "Try it in two minutes" is the first section, link verified to render the install page |
+| Marketplace listing (the $1,500 bonus) | **considered and rejected** — listing disables the install link; see below |
 | Devpost submission | **submitted 2026-12-04** — https://devpost.com/software/precedent-a06uyv |
 
-### Both open items are now closed
+### Closed, and what closing them cost
 
 **1. The Devpost body describes the panel as it now is.** `video/about2.md` was applied in place on
-2026-12-04 and verified by fetching the public page: "All 16 pass on production", "509 ms", "The ids
-are links", "Not applicable here", "The button lied" and "43 assertions" are all present, and "17
-assertions" is gone. No re-submission was needed — the project was edited, not resubmitted.
+2026-12-04 and verified by fetching the public page. It has since been superseded by `about3.md`,
+which adds a "Try it in two minutes" section at the top.
 
-**2. The video shows the panel that shipped.** Re-recorded against the deployed build in English
-(account language set to `English (US)`), then uploaded and published as
-https://youtu.be/y-v3hrAsr6Y. The Devpost video field (`#software_video_url`) was pointed at it, and
-the public page now embeds `y-v3hrAsr6Y` with the old id `cZ25_m_RcTY` absent.
+**2. The video shows the panel that shipped, with captions burned in.**
+https://youtu.be/-rFAhgY_K7I — 1:52, 1920×1200, public. `video/make-srt.mjs` generates the SRT from
+`narration.json` and the segment clock, and asserts two properties that the first version violated:
+no script word missing from the captions, and no cue overlapping the next.
 
-Two gaps in that video, stated plainly rather than glossed: it has **no empty-state shot** and **no
-burned-in captions**. Both were part of the original task and neither was done — the re-record
-covers the panel changes (links, in-place evidence, dismissal) and nothing else. The narration is
-unchanged and still true.
+**3. The page now has an install link.** This was the largest gap left after submission: the public
+page carried no `developer.atlassian.com` URL at all, so a judge could read the code and watch the
+video but had no way to install the app. The link was re-read from the console (identical to the
+recorded one, so the signature had not rotated), **verified to render the install page** rather than
+merely return 200, and placed in the first section of the body.
 
-One operational note worth keeping: the Cloudflare managed challenge that blocked every automated
-Devpost edit for two sessions cleared on the **second** round once the tab was brought to the front.
-A managed challenge runs JS and a Worker, and a background tab is throttled — so navigating and
-waiting without focusing can sit on "Just a moment..." forever. `video/dpvideo2.mjs` is the pattern
-that worked.
+Still missing from the video, stated plainly: **no empty-state shot.** There is no honest way to
+show it — every pull request in the demo repository has findings, and a staged empty state would be a
+mock presented as the product. `npm run preview` can render one from a fixture, which is why it is
+not in the video.
+
+### Why the Marketplace bonus was declined
+
+`Best Marketplace published app` is $1,500 to six projects, and its bar is low: published, or merely
+*submitted for listing*. It looks like free money next to a main prize. It is not.
+
+The console says, in the Distribution page's own side panel:
+
+> once your app has a license in the app manifest, or has been submitted for listing on Marketplace,
+> it can't be shared via installation link.
+
+Listing the app turns off the exact mechanism a judge uses to install it. Holding both means
+duplicating the app — a second registration, a second deploy, a second install link — and shipping
+the unlicensed duplicate to judges while the original goes to Marketplace. That trades a real risk to
+the primary install path for one slot in a six-way bonus, so it was declined rather than half-done.
+
+### Operational notes worth keeping
+
+- The Cloudflare managed challenge clears in a **focused** tab; a background tab is throttled and can
+  sit on "Just a moment..." indefinitely. It also escalates: after nine failed rounds in one evening
+  it began refusing the site root too, and only a human solving it in the visible window reset it.
+- `SUBMISSION-OPS.md` records every one of these traps with the evidence, so the next submission does
+  not pay for them twice.
 
 ### How the original form was filled
 
