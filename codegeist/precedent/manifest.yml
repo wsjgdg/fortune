@@ -193,6 +193,43 @@ modules:
           required: false
           description: Bitbucket workspace id. Defaults to the workspace in context.
 
+  # Reusable skills: each wraps a single action with the instructions an agent needs to use it well —
+  # when to reach for it, how to read the result, and what an empty result means. An action gives an
+  # agent a tool; the skill gives it the playbook, which is what makes the tool reusable by an agent
+  # that was not written against this app.
+  #
+  # Keys are prefixed `skill-` because module keys must be unique across the manifest and these would
+  # otherwise collide with the action keys they wrap. A SKILL.md `name` must match its directory
+  # name, not the module key.
+  rovo:skill:
+    - key: skill-find-change-precedent
+      source:
+        dir: skills/find-change-precedent
+      dependencies:
+        tools:
+          - find-change-precedent
+
+    - key: skill-trace-change-intent
+      source:
+        dir: skills/trace-change-intent
+      dependencies:
+        tools:
+          - trace-change-intent
+
+    - key: skill-brief-a-review
+      source:
+        dir: skills/brief-a-review
+      dependencies:
+        tools:
+          - brief-a-review
+
+    - key: skill-record-decision
+      source:
+        dir: skills/record-decision
+      dependencies:
+        tools:
+          - record-decision
+
   function:
     - key: findChangePrecedent
       handler: index.findChangePrecedent
